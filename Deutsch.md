@@ -1,4 +1,4 @@
-[English](Home)
+[English](Home) · [Deutsche Projektbeschreibung](https://github.com/patelphill6-byte/freekiosk-gecko/blob/gecko-fire-beta5/README.de.md)
 
 # Home Assistant: Lautstärketasten umbelegen
 
