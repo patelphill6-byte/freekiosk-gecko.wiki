@@ -50,9 +50,9 @@ Save and enable the automation. This is one automation for the UI editor, not a 
 
 ## 3. Connect FreeKiosk Gecko
 
-1. Open **Security → Volume control → Send to webhook**.
+1. Open **Security → Volume Control → Send to webhook**.
 2. Enter the final address the tablet can reach, for example `http://homeassistant.local:8123/api/webhook/YOUR_SECRET_ID`. Prefer HTTPS if it is already set up with a certificate the tablet trusts. The app does not follow redirects.
-3. Select **Test volume down** first. Then save and test the physical buttons on a visible kiosk page.
+3. Select **Test quieter** first. Then save and test the physical buttons on a visible kiosk page.
 
 **Keep it on your own network.** Leave `local_only: true` enabled, treat the ID like a password, and never publish the webhook URL. No Home Assistant token is required. FreeKiosk does not export the URL with portable settings.
 
