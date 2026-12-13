@@ -1,18 +1,20 @@
-# Home Assistant: Lautstärketasten umbelegen
+# Home Assistant: Remap the volume buttons
 
-Ab FreeKiosk Gecko Beta 5 können die physischen Tasten **Lauter** und **Leiser** im sichtbaren Kiosk statt des Tablets z. B. einen WLAN-Lautsprecher steuern. Die App sendet per POST ein JSON-Objekt mit `{"direction":"up"}` oder `{"direction":"down"}`.
+[Deutsch](Deutsch)
 
-## 1. Ziel wählen
+FreeKiosk Gecko lets the physical **Volume Up** and **Volume Down** buttons control a speaker or AV receiver instead of the tablet when the kiosk is visible. The app sends `{"direction":"up"}` or `{"direction":"down"}` in a POST request to a webhook you choose.
 
-Unter **Entwicklerwerkzeuge → Zustände** die gewünschte `media_player`-Entität suchen. Sie muss bei eingeschaltetem Gerät ein numerisches Attribut `volume_level` liefern und `media_player.volume_set` unterstützen. Bei einem Audio Pro A26 kann das die LinkPlay-Entität sein. Zuerst bei niedriger Lautstärke testen.
+## 1. Check the target in Home Assistant
 
-## 2. Automation anlegen
+Go to **Developer Tools → States** and find the desired `media_player` entity. While on, it must report a numeric `volume_level` and support `media_player.volume_set`. If you see several entities for the same speaker, choose the one that changes its physical volume. For an Audio Pro A26, that may be its LinkPlay entity. Start at low volume.
 
-Unter **Einstellungen → Automatisierungen & Szenen → Automation erstellen → Neue Automation** im Menü oben rechts **In YAML bearbeiten** wählen. Im folgenden Beispiel den Platzhalter für die Webhook-ID durch eine lange zufällige ID ersetzen (z. B. mit `openssl rand -hex 24`) und für `player` die eigene Lautsprecher-Entität einsetzen. `schritt: 0.03` entspricht drei Prozentpunkten.
+## 2. Create the automation
+
+Open **Settings → Automations & Scenes → Create automation → Create new automation**, then select **Edit in YAML** from the top-right menu. Paste the example. Replace the webhook ID with a long random value (for example from `openssl rand -hex 24`) and set `player` to your own speaker. `schritt: 0.03` changes the level by three percentage points, clamped to 0–100%.
 
 ```yaml
-alias: FreeKiosk Gecko - Lautstärketasten
-description: Ändert die Lautstärke eines auswählbaren Media Players im lokalen Netzwerk.
+alias: FreeKiosk Gecko - Volume buttons
+description: Changes the volume of a configurable media player on the local network.
 triggers:
   - trigger: webhook
     webhook_id: "HIER_EIGENE_ZUFAELLIGE_WEBHOOK_ID_EINTRAGEN"
@@ -44,20 +46,20 @@ mode: queued
 max: 8
 ```
 
-Speichern und aktivieren. Der Block ist eine einzelne Automation für den UI-Editor, keine vollständige `configuration.yaml`.
+Save and enable the automation. This is one automation for the UI editor, not a complete `configuration.yaml`.
 
-## 3. In FreeKiosk Gecko eintragen
+## 3. Connect FreeKiosk Gecko
 
-1. **Sicherheit → Lautstärkeregelung → An Webhook senden** öffnen.
-2. Die direkt erreichbare Adresse eintragen, z. B. `http://homeassistant.local:8123/api/webhook/DEINE_GEHEIME_ID`. Wenn möglich HTTPS mit einem vom Tablet akzeptierten Zertifikat nutzen. Die App folgt keinen Weiterleitungen.
-3. Zuerst **Leiser testen**, dann speichern und die physischen Tasten im sichtbaren Kiosk ausprobieren.
+1. Open **Security → Volume control → Send to webhook**.
+2. Enter the final address the tablet can reach, for example `http://homeassistant.local:8123/api/webhook/YOUR_SECRET_ID`. Prefer HTTPS if it is already set up with a certificate the tablet trusts. The app does not follow redirects.
+3. Select **Test volume down** first. Then save and test the physical buttons on a visible kiosk page.
 
-**Nur im eigenen Netz verwenden.** `local_only: true` beibehalten, die ID wie ein Passwort behandeln und den Webhook nicht ins Internet freigeben. Es braucht keinen Home-Assistant-Token. Die Webhook-Adresse wird nicht in portable Einstellungen exportiert.
+**Keep it on your own network.** Leave `local_only: true` enabled, treat the ID like a password, and never publish the webhook URL. No Home Assistant token is required. FreeKiosk does not export the URL with portable settings.
 
-## Wenn es nicht klappt
+## Troubleshooting
 
-- **HTTP 200, aber der Lautsprecher reagiert nicht:** Den Trace der Automation und die Zielentität prüfen. Bei ausgeschaltetem oder nicht verfügbarem Gerät wird nichts geändert.
-- **Testknöpfe funktionieren, physische Tasten nicht:** Die App muss ihren Kiosk anzeigen und Android muss ihr die Tastenereignisse zustellen.
-- **Lauter öffnet die PIN:** Der optionale Fünffach-Lauter-Kurzbefehl kann aktiv bleiben. Die ersten Tastendrücke können das Gerät lauter stellen. Nutze bei Bedarf die Touch-Geste oder deaktiviere den Kurzbefehl.
+- **HTTP 200 but nothing happens:** Check the automation trace and target entity. The example skips a device that is off, unavailable, or not reporting a volume level.
+- **The test buttons work but physical buttons do not:** The kiosk must be visible and Android has to deliver the button events to it.
+- **Volume Up opens the PIN screen:** The optional five-press shortcut can still be active. The first presses can already raise the volume. Use the touch gesture or turn off the shortcut if needed.
 
-[Home-Assistant-Webhooks](https://www.home-assistant.io/triggers/webhook/) · [Media-Player-Aktionen](https://www.home-assistant.io/integrations/media_player/) · [LinkPlay](https://www.home-assistant.io/integrations/linkplay/).
+[Home Assistant webhooks](https://www.home-assistant.io/triggers/webhook/) · [Media player actions](https://www.home-assistant.io/integrations/media_player/) · [LinkPlay](https://www.home-assistant.io/integrations/linkplay/).
